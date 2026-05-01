@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Animated Car Game</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: linear-gradient(#111, #000);
+  color: white;
+  text-align: center;
+}
+
+/* GAME AREA */
+#game {
+  width: 90vw;
+  max-width: 350px;
+  height: 80vh;
+  max-height: 600px;
+  margin: auto;
+  background: #1a1a1a;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 2px solid #00ffcc;
+  box-shadow: 0 0 20px #00ffcc;
+}
+
+/* ROAD LINES ANIMATION */
+.line {
+  width: 6px;
+  height: 80px;
+  background: white;
+  position: absolute;
+  left: 50%;
+  animation: moveLine 1s linear infinite;
+  opacity: 0.6;
+}
+
+@keyframes moveLine {
+  from { top: -100px; }
+  to { top: 600px; }
+}
+
+/* PLAYER CAR */
+#player {
+  width: 40px;
+  height: 70px;
+  background: linear-gradient(red, darkred);
+  position: absolute;
+  bottom: 20px;
+  left: 45%;
+  border-radius: 8px;
+  box-shadow: 0 0 10px red;
+  transition: left 0.15s;
+}
+
+/* ENEMY CAR */
+.enemy {
+  width: 40px;
+  height: 70px;
+  background: linear-gradient(lime, green);
+  position: absolute;
+  top: -100px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px lime;
+}
+
+/* SCORE */
+#score {
+  font-size: 22px;
+  margin: 10px;
+  color: #00ffcc;
+}
+
+/* TOUCH CONTROLS */
+#controls {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 10px;
+}
+
+button {
+  padding: 12px 18px;
+  font-size: 18px;
+  border: none;
+  background: #00ffcc;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 0 10px #00ffcc;
+  transition: 0.2s;
+}
+
+button:active {
+  transform: scale(0.9);
+}
+</style>
+</head>
+
+<body>
+
+<h2>🚗 Car Game</h2>
+
+<div id="game">
+  <div id="player"></div>
+</div>
+
+<div id="score">Score: 0</div>
+
+<div id="controls">
+  <button onclick="moveLeft()">⬅️</button>
+  <button onclick="moveRight()">➡️</button>
+</div>
+
+<script>
+const game = document.getElementById("game");
+const player = document.getElementById("player");
+const scoreText = document.getElementById("score");
+
+let playerX = game.clientWidth / 2 - 20;
+let score = 0;
+let speed = 3;
+let gameRunning = true;
+let enemies = [];
+
+/* PLAYER POSITION */
+function updatePlayer() {
+  player.style.left = playerX + "px";
+}
+updatePlayer();
+
+/* KEYBOARD */
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft") moveLeft();
+  if (e.key === "ArrowRight") moveRight();
+});
+
+function moveLeft() {
+  if (playerX > 0) playerX -= 20;
+  updatePlayer();
+}
+
+function moveRight() {
+  if (playerX < game.clientWidth - 40) playerX += 20;
+  updatePlayer();
+}
+
+/* ROAD LINES */
+function createLine() {
+  const line = document.createElement("div");
+  line.classList.add("line");
+  line.style.left = (game.clientWidth / 2) + "px";
+  game.appendChild(line);
+
+  setTimeout(() => {
+    line.remove();
+  }, 1000);
+}
+setInterval(createLine, 200);
+
+/* ENEMY */
+function createEnemy() {
+  const enemy = document.createElement("div");
+  enemy.classList.add("enemy");
+
+  enemy.style.left = Math.random() * (game.clientWidth - 40) + "px";
+  enemy.style.top = "-100px";
+
+  game.appendChild(enemy);
+  enemies.push(enemy);
+}
+
+/* MOVE ENEMIES */
+function moveEnemies() {
+  enemies.forEach((enemy, index) => {
+    let top = parseInt(enemy.style.top);
+    top += speed;
+    enemy.style.top = top + "px";
+
+    let enemyX = parseInt(enemy.style.left);
+
+    // COLLISION
+    if (
+      top > game.clientHeight - 120 &&
+      Math.abs(enemyX - playerX) < 30
+    ) {
+      gameOver();
+    }
+
+    // REMOVE
+    if (top > game.clientHeight) {
+      enemy.remove();
+      enemies.splice(index, 1);
+
+      score++;
+      scoreText.innerText = "Score: " + score;
+
+      if (score % 5 === 0) speed += 0.5;
+    }
+  });
+}
+
+/* LOOP */
+function gameLoop() {
+  if (!gameRunning) return;
+
+  moveEnemies();
+  requestAnimationFrame(gameLoop);
+}
+
+/* SPAWN */
+setInterval(() => {
+  if (gameRunning) createEnemy();
+}, 1000);
+
+/* GAME OVER */
+function gameOver() {
+  gameRunning = false;
+  alert("💥 Game Over! Score: " + score);
+  location.reload();
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
